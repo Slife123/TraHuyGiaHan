@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tra hạn hủy gia hạn</title>
+<meta name="description" content="Công cụ tra cứu tiếng Việt cho hội viên và nhân viên S'Life Gym: chọn gói auto 1, 3 hoặc 6 tháng, nhập ngày kích hoạt và ngày nộp phiếu để biết phiếu hủy thanh toán tự động có kịp hạn không. Kết quả chỉ là tạm tính. Trang có logo và màu xanh S'Life, hiện kết quả lớn theo màu, thanh thời gian, cách đếm 7 ngày làm việc và lịch các kỳ tới. Còn gọi là máy tính hạn hủy gói tập, cancellation deadline calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121513);--ink:light-dark(#141816,#f0f3f1);--mute:light-dark(#56605a,#a5afa9);--line:light-dark(#cfd6d2,#39423d);--soft:light-dark(#f0f2f1,#1c211e);--ok:#2f8000;--brand:#42a218;--grad:linear-gradient(120deg,#38900c,#2f8000 45%,#206000);--early:#ffc83d;--late:#b8231c;--red:light-dark(#b8231c,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul,fieldset{margin:0;padding:0;border:0}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.15;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;font-weight:700}
+header{background:radial-gradient(circle at 100% 0,#6dc20e,#6dc20e00 32%),var(--grad);color:#fff;padding:clamp(18px,2.6vw,30px) clamp(16px,4vw,52px);display:flex;align-items:center;gap:16px clamp(20px,3vw,40px);flex-wrap:wrap;border-radius:0 0 26px 26px}
+header img{display:block;height:clamp(52px,6vw,72px);width:auto;max-width:100%;background:#fff;border-radius:14px;padding:9px 14px;box-sizing:content-box}
+header div{flex:1 1 300px}header p{margin-top:4px}
+.note{background:light-dark(#e9f5e1,#1b3010)}
+.note ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px clamp(18px,3vw,40px)}
+.note li{border-top:3px solid var(--brand);padding-top:10px}.note b{display:block;font-size:18px}
+@media(max-width:700px){.note ol{grid-template-columns:minmax(0,1fr)}}
+#tmp{font-size:15px;font-weight:600}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+form{padding:clamp(24px,4vw,52px) clamp(16px,4vw,52px);display:grid;gap:20px;align-content:start}
+form>p,.sub{color:var(--mute)}
+label,legend{font-weight:600;display:block;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--brand);border-radius:12px;overflow:hidden}
+.seg label{margin:0;position:relative;text-align:center;padding:11px 4px;cursor:pointer}
+.seg label+label{border-left:1.5px solid var(--brand)}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ok);color:#fff}
+#today{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg label:has(:focus-visible){outline:3px solid #3a86ff;outline-offset:-4px}
+.dp{position:relative;display:block;flex:1}.dp svg{position:absolute;right:12px;top:12px;width:24px;height:24px;pointer-events:none}.op{position:absolute;right:0;top:0;width:48px;height:48px;border:0;padding:0}
+.cal{position:absolute;z-index:9;left:0;top:54px;width:308px;max-width:calc(100vw - 32px);padding:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0004}
+.cal div{display:flex;gap:4px;align-items:center;justify-content:space-between}
+.cal select{font:inherit;font-weight:600;min-height:44px;flex:1;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.cal button{border:0;padding:0;min-height:40px;font-weight:500}.cal .nv{width:40px;flex:none;font-size:22px}
+.cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-block:8px;text-align:center}
+.cal .g span{font-size:14px;font-weight:600;color:var(--mute)}
+.cal .g button:hover{background:var(--soft)}.cal .out{color:var(--mute)}.cal .now{box-shadow:inset 0 0 0 1.5px var(--brand)}
+.cal .shut{text-decoration:line-through;color:var(--red)}
+.cal .g .sel{background:var(--ok);color:#fff;font-weight:700}
+.cal .ft button{padding:0 12px;font-weight:600}.cal p{font-size:14px;color:var(--mute)}
+input[type=text]{width:100%;min-height:48px;padding:8px 12px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px}
+button{font:inherit;font-weight:600;min-height:48px;padding:8px 16px;border-radius:8px;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer}
+:is(button,input,summary):focus-visible{outline:3px solid #3a86ff;outline-offset:2px}
+.row{display:flex;gap:8px}
+small{display:block;font-size:14px;color:var(--mute);margin-top:5px}
+#res{padding:clamp(28px,4vw,52px) clamp(16px,4vw,52px);display:flex;flex-direction:column;justify-content:center;gap:22px;background:var(--soft);border-radius:26px;margin:clamp(16px,2.4vw,32px) clamp(12px,2.4vw,32px) clamp(20px,2.4vw,32px)}@media(min-width:861px){#res{margin-left:0}}
+#res.ok{background:var(--grad);color:#fff}#res.late{background:var(--late);color:#fff}#res.early{background:var(--early);color:#201800}
+#head{font-size:clamp(34px,5vw,52px);line-height:1.08;font-weight:700;text-wrap:balance}
+#why{font-size:17px;max-width:62ch}
+.bar{padding-top:34px;position:relative}
+.bar>div{display:flex;height:18px;gap:3px}
+.bar i{display:block;border-radius:3px;background:currentColor;opacity:.32}
+.bar i.on{opacity:1}
+#pin{position:absolute;top:0;font-size:14px;font-weight:600;white-space:nowrap}
+#tick{position:absolute;top:25px;width:4px;height:36px;margin-left:-2px;background:currentColor;border-radius:2px;outline:2px solid var(--pg)}
+#res.ok{--pg:#2f8000}#res.late{--pg:#b8231c}#res.early{--pg:#ffc83d}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(min-width:1180px){dl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+dd span{display:block;font-size:14px;font-weight:400}
+.band{padding:clamp(32px,4vw,56px) clamp(16px,4vw,52px);display:grid;gap:18px}
+.band.s{background:var(--soft)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.days div{padding:10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35}
+.days b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.days .off{background:none;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--line)}
+.days .dl{background:var(--ok);color:#fff}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+tr.cur td{font-weight:700}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,5vw,72px)}
+.two>div{display:grid;gap:14px;align-content:start}
+ul{padding-left:20px;display:grid;gap:9px}
+.hol td:first-child{white-space:nowrap;width:9.5em}
+.warn{color:var(--red);font-weight:600}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;border:0;padding:3px 0}.stack td::before{content:attr(data-l);flex:none;width:8.5em;color:var(--mute);font-weight:400}}
+</style>
+</head>
+<body>
+<header><img src="logo.png" width="638" height="176" alt="S'Life Gym, Stronger For Life"><div><h1>Phiếu hủy gia hạn có đúng hạn không?</h1><p>Tra cứu cho hội viên và nhân viên, áp dụng gói thanh toán tự động.</p></div></header>
+<main>
+<div class="top">
+<form id="f">
+  <fieldset><legend>Gói tập</legend>
+    <div class="seg">
+      <label><input type="radio" name="pkg" id="p1" value="1">1 tháng</label>
+      <label><input type="radio" name="pkg" id="p3" value="3" checked>3 tháng</label>
+      <label><input type="radio" name="pkg" id="p6" value="6">6 tháng</label>
+    </div></fieldset>
+  <div><label for="start">Ngày kích hoạt gói</label><span class="dp"><input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/yyyy" id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="2"/></svg><button type="button" class="op" data-for="start" aria-label="Mở lịch chọn ngày"></button></span><small id="startT"></small></div>
+  <div><label for="visit">Ngày lên club làm phiếu</label>
+    <div class="row"><span class="dp"><input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/yyyy" id="visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="2"/></svg><button type="button" class="op" data-for="visit" aria-label="Mở lịch chọn ngày"></button></span><button type="button" id="today">Hôm nay</button></div><small id="fileT"></small></div>
+  <details id="more"><summary>Ngày hết hạn trên hợp đồng khác?</summary>
+    <label for="end">Ngày hết hạn kỳ hiện tại</label><span class="dp"><input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/yyyy" id="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="2"/></svg><button type="button" class="op" data-for="end" aria-label="Mở lịch chọn ngày"></button></span>
+    <small id="endT">Chỉ nhập khi gói được bảo lưu, tặng thêm ngày, hoặc hệ thống ghi ngày khác.</small></details>
+</form>
+<section id="res" aria-live="polite">
+  <p id="head"></p><p id="why"></p>
+  <div class="bar" id="bar"><span id="pin"></span><span id="tick"></span><div id="segs"></div></div>
+  <dl id="dates"></dl>
+  <p id="tmp">Kết quả tạm tính, chưa phải xác nhận duyệt phiếu.</p>
+  <div id="act"><button type="button" id="copy">Sao chép kết quả</button></div>
+</section>
+</div>
+
+<section class="band note">
+  <h2>App chỉ mang tính chất tạm tính</h2>
+  <p>Phiếu chỉ được xét duyệt là làm đúng hạn, để duyệt trong kỳ, khi có đủ cả ba điều kiện:</p>
+  <ol>
+    <li><b>Lên club đúng thời hạn</b>Khách trực tiếp lên club làm phiếu trong thời hạn quy định.</li>
+    <li><b>Thông tin đúng và đủ</b>Mọi thông tin trên phiếu được điền chính xác, không bỏ trống.</li>
+    <li><b>Đủ chữ ký của khách</b>Khách ký đúng và đủ ở các vị trí yêu cầu trên phiếu.</li>
+  </ol>
+</section>
+<div id="detail">
+<section class="band">
+  <h2>Cách tính hạn chót</h2>
+  <p class="sub" id="cnt"></p>
+  <div class="days" id="days"></div>
+  <p class="warn" id="warn" hidden></p>
+</section>
+<section class="band s">
+  <h2>Hạn nộp phiếu các kỳ tới</h2>
+  <table class="stack"><thead><tr><th>Kỳ tập</th><th>Được nộp từ</th><th>Nộp chậm nhất</th><th>Nếu trễ, thu tiền ngày</th></tr></thead><tbody id="cyc"></tbody></table>
+</section>
+</div>
+
+<section class="band two">
+  <div>
+    <h2>Để việc hủy có hiệu lực</h2>
+    <ul>
+      <li>Hội viên đến trực tiếp chi nhánh S'Life Gym làm thủ tục.</li>
+      <li>Câu lạc bộ xác nhận hoàn tất bằng văn bản, email hoặc cập nhật trên hệ thống.</li>
+      <li>Hội viên đã thanh toán hết phí, công nợ phát sinh trước đó (nếu có).</li>
+      <li>Tự hủy thẻ, khóa thẻ hoặc đổi phương thức thanh toán không được xem là đã hủy gia hạn. Hội viên vẫn phải trả đủ phí theo hợp đồng.</li>
+      <li>Trong lúc xử lý yêu cầu, câu lạc bộ vẫn có thể thu các khoản đã đến hạn.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Ngày lễ không tính là ngày làm việc</h2>
+    <table class="hol"><tbody id="hol"></tbody></table>
+    <p class="sub">Tết 2027 theo lịch nghỉ của S'Life Gym, làm việc lại từ 10/02/2027. Quốc khánh 2027 theo lịch nghỉ Bộ Nội vụ công bố cho khối nhà nước. Các ngày nghỉ bù cũng được loại trừ. Lịch 2028 là tạm tính. Các ngày lễ chưa ghi club nghỉ sẽ được cập nhật khi có thông báo.</p>
+  </div>
+</section>
+</main>
+<script src="lich.js"></script>
+<script>
+// Báo chiều cao cho trang slifegym khi app được nhúng
+if(parent!==window)new ResizeObserver(()=>parent.postMessage({slifeTraHuyCao:document.body.offsetHeight},'*')).observe(document.body);
+// Lịch nghỉ nằm ở ngay-nghi.csv, luôn lấy bản mới nhất. Không đọc được lịch thì không tính, tránh báo sai hạn.
+fetch('ngay-nghi.csv?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()})
+.then(t=>{const L=docLich(t);if(L.loi.length)throw Error(L.loi.join(' | '));chay(L)})
+.catch(e=>{console.error(e);
+  document.getElementById('head').textContent='Chưa tải được lịch nghỉ';
+  document.getElementById('why').textContent='Hãy tải lại trang. Nếu vẫn lỗi, vui lòng liên hệ chi nhánh S\'Life Gym để được kiểm tra hạn nộp phiếu.';
+  for(const i of['bar','dates','tmp','act','detail'])document.getElementById(i).hidden=true});
+function chay({le:H,nghi:C,chinhThuc:SURE}){
+const WAIT={1:0,3:30,6:60};   // số ngày phải chờ từ khi kích hoạt
+const WORK=7,CHARGE=7;        // 7 ngày làm việc; thu tiền trước hạn 7 ngày
+
+// Ngày được giữ dưới dạng số thứ tự ngày (UTC) để không lệch múi giờ
+const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
+const D=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m&&+m[1]>=2000&&+m[1]<2100?Date.UTC(m[1],m[2]-1,m[3])/864e5:null};
+// Đọc ngày gõ tay kiểu ngày/tháng/năm; ngày không có thật (31/02) trả về null
+const V=s=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s.trim());if(!m)return null;const n=D(m[3]+'-'+pad(m[2])+'-'+pad(m[1]));return n!=null&&dt(n).getUTCDate()==+m[1]&&dt(n).getUTCMonth()+1==+m[2]?n:null};
+const dt=n=>new Date(n*864e5);
+const fmt=n=>{const d=dt(n);return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()};
+const WD=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'],wd=n=>WD[dt(n).getUTCDay()];
+const now=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
+const closed=n=>C.find(h=>n>=h[0]&&n<=h[1])?.[2]||'';
+const nextOpen=n=>{while(closed(n))n++;return n},prevOpen=n=>{while(closed(n))n--;return n};
+const offName=n=>{const h=H.find(h=>n>=h[0]&&n<=h[1]);if(h)return h[2];const w=dt(n).getUTCDay();return w==0||w==6?'Cuối tuần':''};
+function addM(n,m){const d=dt(n),t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+m+1,0));
+  return Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),Math.min(d.getUTCDate(),t.getUTCDate()))/864e5}
+// Đếm lùi từ chính ngày hết hạn; hạn chót là ngày liền trước ngày làm việc thứ 7
+function deadline(end){let n=end,c=0;const list=[];
+  for(;;n--){const off=offName(n);if(!off)c++;list.unshift([n,off,off?0:c]);if(c==WORK)return{day:n-1,list}}}
+// Hạn theo quy định rơi vào ngày club nghỉ thì lùi về ngày mở cửa gần nhất trước đó
+function cycle(s,e,act,p){const dl=deadline(e),last=prevOpen(dl.day),list=dl.list;
+  for(let n=dl.day;n>last;n--)list.unshift([n,closed(n)+', club nghỉ',0]);
+  return{s,e,from:nextOpen(Math.max(s,act+WAIT[p])),last,rule:dl.day,list,charge:e-CHARGE}}
+function calc(p,act,file,end){
+  if(file<act)return{err:'Ngày làm phiếu đang trước ngày kích hoạt gói. Hãy kiểm tra lại hai ngày này.'};
+  const cy=[];let base=act,k=0;
+  if(end!=null){
+    if(end<act)return{err:'Ngày hết hạn đang trước ngày kích hoạt gói. Hãy kiểm tra lại.'};
+    if(file>end)return{err:'Ngày làm phiếu đã qua ngày hết hạn vừa nhập. Hãy nhập ngày hết hạn của kỳ đang chạy.'};
+    cy.push(cycle(Math.max(act,Math.min(file,addM(end+1,-p))),end,act,p));base=end+1;
+  }else while(addM(act,(k+1)*p)<=file)k++;
+  while(cy.length<6){cy.push(cycle(addM(base,k*p),addM(base,(k+1)*p)-1,act,p));k++}
+  const c=cy[0];
+  return{cy,st:closed(file)?'closed':file<c.from?'early':file<=c.last?'ok':'late'}}
+
+let text='';
+const val=()=>+document.querySelector('[name=pkg]:checked').value;
+let sample=true;
+function render(){
+  const p=val(),a=V($('start').value),f=V($('visit').value),raw=$('end').value,e=raw?V(raw):null;
+  $('startT').textContent=a==null?'':wd(a)+', '+fmt(a)+(sample?'. Đây là ngày ví dụ, hãy nhập ngày trên hợp đồng.':'');
+  $('fileT').textContent=f==null?'':wd(f)+', '+fmt(f);
+  const r=a==null||f==null||(raw&&e==null)?{err:'Nhập ngày theo thứ tự ngày/tháng/năm, ví dụ 05/01/2027, để xem kết quả.'}:calc(p,a,f,e);
+  for(const i of['bar','dates','tmp','act','detail'])$(i).hidden=!!r.err;
+  $('res').className=r.st=='closed'?'early':r.st||'';
+  if(r.err){$('head').textContent='Chưa tính được';$('why').textContent=r.err;return}
+  const c=r.cy[0],n=r.cy[1];
+  const head={ok:'Đúng hạn để xét duyệt trong kỳ',early:'Chưa đến ngày nộp phiếu',closed:'Club nghỉ, không nhận phiếu',late:'Trễ hạn cho kỳ này'}[r.st];
+  const back=Math.max(nextOpen(f),c.from);
+  const why={
+   closed:`Ngày ${fmt(f)} club nghỉ ${closed(f)}, không có người nhận phiếu. `+(back<=c.last?`Hãy lên club từ ${fmt(back)} đến hết ${fmt(c.last)}.`:`Để kịp kỳ này, phiếu phải xong chậm nhất hết ngày ${fmt(c.last)}. Sau ngày đó là trễ hạn, kỳ kế tiếp vẫn có thể bị thu tiền vào ${fmt(c.charge)}.`),
+   ok:`Lên club làm phiếu ngày ${fmt(f)} là đúng hạn. Khi phiếu đúng, đủ thông tin, đủ chữ ký và được club duyệt, gói không gia hạn nữa và dừng khi hết ngày ${fmt(c.e)}.`,
+   early:`Gói ${p} tháng chỉ được yêu cầu hủy sau ${WAIT[p]} ngày kể từ ngày kích hoạt. Hãy quay lại từ ${fmt(c.from)} đến hết ${fmt(c.last)}.`,
+   late:`Hạn chót là hết ngày ${fmt(c.last)}. Kỳ kế tiếp (${fmt(n.s)} đến ${fmt(n.e)}) vẫn có thể bị thu tiền, ngày thu là ${fmt(c.charge)}. Phiếu hủy chỉ có hiệu lực cho kỳ sau đó, bắt đầu ${fmt(n.e+1)}.`}[r.st];
+  $('head').textContent=head;$('why').textContent=why;
+  const L=c.e-c.s+1,g=[[c.from-c.s,0],[c.last-c.from+1,1],[c.e-c.last,0]];
+  $('segs').innerHTML=g.filter(x=>x[0]>0).map(x=>`<i class="${x[1]?'on':''}" style="flex:${x[0]} 1 0"></i>`).join('');
+  const x=(f-c.s+.5)/L*100;$('tick').style.left=x+'%';
+  const pin=$('pin');pin.textContent='Ngày làm phiếu '+fmt(f).slice(0,5);
+  pin.style.left=x<=50?x+'%':'auto';pin.style.right=x>50?100-x+'%':'auto';
+  const rows=[['Được nộp từ',c.from],['Nộp chậm nhất',c.last],['Ngày thu kỳ sau',c.charge],['Hết hạn kỳ này',c.e]];
+  $('dates').innerHTML=rows.map(y=>`<div><dt>${y[0]}</dt><dd>${fmt(y[1])}<span>${wd(y[1])}</span></dd></div>`).join('');
+  text=[`Gói auto ${p} tháng, kích hoạt ${fmt(a)}`,`Ngày làm phiếu: ${fmt(f)}`,`Kết quả: ${head}`,why,...rows.map(y=>`${y[0]}: ${fmt(y[1])}`),'Kết quả chỉ mang tính chất tạm tính. Khách cần lên club làm phiếu đúng thời hạn, thông tin trên phiếu đúng và đủ, có đủ chữ ký của khách thì phiếu mới được xét duyệt trong kỳ.','Việc hủy có hiệu lực khi câu lạc bộ xác nhận hoàn tất và hội viên không còn công nợ.'].join('\n');
+  $('cnt').textContent=`Đếm lùi 7 ngày làm việc từ ngày hết hạn ${fmt(c.e)}, bỏ qua Thứ Bảy, Chủ Nhật và ngày lễ. Ngày làm việc thứ 7 là ${fmt(c.rule+1)}, nên phiếu phải xong trước ngày đó.`+(c.last<c.rule?` Những ngày liền trước club nghỉ ${closed(c.rule)}, không nhận phiếu, nên hạn chót là ${fmt(c.last)}.`:'');
+  $('days').innerHTML=`<div class="dl"><b>${fmt(c.last).slice(0,5)}</b>${wd(c.last)}<br>Hạn chót</div>`+c.list.map(([d,off,i])=>`<div class="${off?'off':''}"><b>${fmt(d).slice(0,5)}</b>${wd(d)}<br>${off||'Ngày thứ '+i}</div>`).join('');
+  const un=y=>y.last<SURE[0]||y.e>SURE[1];
+  $('warn').hidden=!un(c);$('warn').textContent='Kỳ này nằm ngoài khoảng đã có lịch nghỉ lễ chính thức, hạn chót có thể thay đổi. Hãy xác nhận với chi nhánh.';
+  const lb=['Kỳ tập','Được nộp từ','Nộp chậm nhất','Trễ thì thu ngày'];
+  $('cyc').innerHTML=r.cy.map((y,i)=>`<tr class="${i?'':'cur'}">`+[fmt(y.s)+' – '+fmt(y.e),fmt(y.from),fmt(y.last)+(un(y)?' (tạm tính)':''),fmt(y.charge)].map((t,j)=>`<td data-l="${lb[j]}">${t}</td>`).join('')+'</tr>').join('');
+}
+$('hol').innerHTML=[...H,...C.filter(c=>!H.some(h=>h[0]<=c[1]&&h[1]>=c[0]))].sort((a,b)=>a[0]-b[0]).filter(h=>h[1]>=D('2027-01-01')).map(h=>`<tr><td>${h[0]==h[1]?fmt(h[0]):fmt(h[0]).slice(0,5)+' – '+fmt(h[1])}</td><td>${h[2]}${closed(h[0])?'<br><b>Club nghỉ, không nhận phiếu</b>':''}</td></tr>`).join('');
+$('visit').value=fmt(now());$('start').value=fmt(now()-45);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('input',e=>{const x=e.target;
+  if(x.type=='text'&&!/^delete/.test(e.inputType||'')&&x.selectionStart==x.value.length){ // tự thêm dấu /
+    if(/^\d{8}$/.test(x.value))x.value=x.value.replace(/(..)(..)(....)/,'$1/$2/$3');
+    else if(/^\d\d(\/\d\d)?$/.test(x.value))x.value+='/';}
+  if(e.target.id=='start')sample=false;if(e.target.id=='end'&&e.target.value)$('more').open=true;render()});
+// ----- Bảng chọn ngày tiếng Việt, tuần bắt đầu từ Thứ Hai -----
+const cal=document.createElement('div');cal.className='cal';cal.hidden=true;cal.setAttribute('role','dialog');cal.setAttribute('aria-label','Chọn ngày');
+let to=null,Y=0,M=0;
+function drawCal(){
+  const first=Date.UTC(Y,M,1)/864e5,s=first-(dt(first).getUTCDay()+6)%7,len=Date.UTC(Y,M+1,0)/864e5-s+1,sel=V(to.value),nw=now(),visit=to.id=='visit';
+  let g='',shut=0;
+  for(let n=s;n<s+Math.ceil(len/7)*7;n++){const x=visit&&closed(n);if(x)shut=1;
+    g+=`<button type="button" data-n="${n}" class="${dt(n).getUTCMonth()!=M?'out ':''}${n==nw?'now ':''}${x?'shut ':''}${n==sel?'sel':''}" aria-label="${wd(n)}, ${fmt(n)}${x?', club nghỉ':''}">${dt(n).getUTCDate()}</button>`}
+  const ys=[];for(let y=Math.min(Y,dt(nw).getUTCFullYear()-3);y<=Math.max(Y,dt(nw).getUTCFullYear()+4);y++)ys.push(y);
+  cal.innerHTML=`<div><button type="button" class="nv" data-m="-1" aria-label="Tháng trước">‹</button><select data-s="m" aria-label="Tháng">${[...Array(12).keys()].map(i=>`<option value="${i}" ${i==M?'selected':''}>Tháng ${i+1}</option>`).join('')}</select><select data-s="y" aria-label="Năm">${ys.map(y=>`<option ${y==Y?'selected':''}>${y}</option>`).join('')}</select><button type="button" class="nv" data-m="1" aria-label="Tháng sau">›</button></div><div class="g">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join('')}${g}</div>${shut?'<p>Ngày gạch ngang: club nghỉ, không nhận phiếu.</p>':''}<div class="ft"><button type="button" data-x="clear">Xóa</button><button type="button" data-n="${nw}">Hôm nay</button></div>`}
+const closeCal=()=>{if(to){cal.hidden=true;to.parentNode.querySelector('.op').focus();to=null}};
+document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
+  const i=$(b.dataset.for);if(to==i)return closeCal();
+  to=i;const n=V(i.value)??now();Y=dt(n).getUTCFullYear();M=dt(n).getUTCMonth();drawCal();b.parentNode.append(cal);cal.hidden=false;
+  cal.querySelector('.sel,.now')?.focus({preventScroll:true});cal.scrollIntoView({block:'nearest'})});
+const put=s=>{const i=to;i.value=s;closeCal();i.dispatchEvent(new Event('input',{bubbles:true}))};
+cal.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.n)put(fmt(+b.dataset.n));else if(b.dataset.x)put('');
+  else{const k=b.dataset.m,d=new Date(Date.UTC(Y,M+ +k,1));Y=d.getUTCFullYear();M=d.getUTCMonth();drawCal();cal.querySelector(`[data-m="${k}"]`).focus()}};
+cal.oninput=e=>e.stopPropagation();
+cal.onchange=e=>{const k=e.target.dataset.s;if(k=='m')M=+e.target.value;else Y=+e.target.value;drawCal();cal.querySelector(`[data-s=${k}]`).focus()};
+cal.onkeydown=e=>{const n=document.activeElement.dataset.n,s={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+  if(e.key=='Escape')closeCal();
+  else if(n&&s){e.preventDefault();const d=dt(+n+s);Y=d.getUTCFullYear();M=d.getUTCMonth();drawCal();cal.querySelector(`.g [data-n="${+n+s}"]`).focus()}};
+addEventListener('pointerdown',e=>{if(to&&!to.parentNode.contains(e.target)){cal.hidden=true;to=null}});
+$('today').onclick=()=>{$('visit').value=fmt(now());$('visit').dispatchEvent(new Event('input',{bubbles:true}))};
+$('copy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(text)}catch{ok=0}
+  $('copy').textContent=ok?'Đã sao chép':'Không sao chép được';setTimeout(()=>$('copy').textContent='Sao chép kết quả',2000)};
+render();
+}
+</script>
+</body>
+</html>
