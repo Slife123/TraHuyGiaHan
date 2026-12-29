@@ -224,7 +224,8 @@ function render(){
   $('segs').innerHTML=g.filter(x=>x[0]>0).map(x=>`<i class="${x[1]?'on':''}" style="flex:${x[0]} 1 0"></i>`).join('');
   const x=(f-c.s+.5)/L*100;$('tick').style.left=x+'%';
   const pin=$('pin');pin.textContent='Ngày làm phiếu '+fmt(f).slice(0,5);
-  pin.style.left=x<=50?x+'%':'auto';pin.style.right=x>50?100-x+'%':'auto';
+  const nua=pin.offsetWidth/2; // nhãn nằm giữa vạch ngày, sát mép thì dừng lại để không tràn
+  pin.style.left=`clamp(0px, ${x}% - ${nua}px, 100% - ${nua*2}px)`;
   const rows=[['Được nộp từ',c.from],['Nộp chậm nhất',c.last],['Ngày thu kỳ sau',c.charge],['Hết hạn kỳ này',c.e]];
   $('dates').innerHTML=rows.map(y=>`<div><dt>${y[0]}</dt><dd>${fmt(y[1])}<span>${wd(y[1])}</span></dd></div>`).join('');
   text=[`Gói auto ${p} tháng, kích hoạt ${fmt(a)}`,`Ngày làm phiếu: ${fmt(f)}`,`Kết quả: ${head}`,why,...rows.map(y=>`${y[0]}: ${fmt(y[1])}`),'Kết quả chỉ mang tính chất tạm tính. Khách cần lên club làm phiếu đúng thời hạn, thông tin trên phiếu đúng và đủ, có đủ chữ ký của khách thì phiếu mới được xét duyệt trong kỳ.','Việc hủy có hiệu lực khi câu lạc bộ xác nhận hoàn tất và hội viên không còn công nợ.'].join('\n');
@@ -268,6 +269,7 @@ cal.onkeydown=e=>{const n=document.activeElement.dataset.n,s={ArrowLeft:-1,Arrow
   if(e.key=='Escape')closeCal();
   else if(n&&s){e.preventDefault();const d=dt(+n+s);Y=d.getUTCFullYear();M=d.getUTCMonth();drawCal();cal.querySelector(`.g [data-n="${+n+s}"]`).focus()}};
 addEventListener('pointerdown',e=>{if(to&&!to.parentNode.contains(e.target)){cal.hidden=true;to=null}});
+document.fonts.ready.then(render); // đo lại nhãn sau khi phông chữ tải xong
 $('today').onclick=()=>{$('visit').value=fmt(now());$('visit').dispatchEvent(new Event('input',{bubbles:true}))};
 $('copy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(text)}catch{ok=0}
   $('copy').textContent=ok?'Đã sao chép':'Không sao chép được';setTimeout(()=>$('copy').textContent='Sao chép kết quả',2000)};
