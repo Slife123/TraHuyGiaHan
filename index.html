@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tra hạn hủy gia hạn</title>
-<meta name="description" content="Công cụ tra cứu tiếng Việt cho hội viên và nhân viên S'Life Gym: chọn gói auto 1, 3 hoặc 6 tháng, nhập ngày kích hoạt và ngày nộp phiếu để biết phiếu hủy thanh toán tự động có kịp hạn không. Kết quả chỉ là tạm tính. Trang có logo và màu xanh S'Life, hiện kết quả lớn theo màu, thanh thời gian, cách đếm 7 ngày làm việc và lịch các kỳ tới. Còn gọi là máy tính hạn hủy gói tập, cancellation deadline calculator.">
+<title>Tra cứu hạn làm phiếu hủy gia hạn (nội bộ)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Công cụ tra cứu nội bộ cho nhân viên kinh doanh, lễ tân S'Life Gym: chọn gói auto 1, 3 hoặc 6 tháng, nhập ngày kích hoạt và ngày nộp phiếu để biết phiếu hủy thanh toán tự động có kịp hạn không. Kết quả chỉ là tạm tính. Trang có logo và màu xanh S'Life, hiện kết quả lớn theo màu, thanh thời gian, cách đếm 7 ngày làm việc và lịch các kỳ tới. Còn gọi là máy tính hạn hủy gói tập, cancellation deadline calculator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121513);--ink:light-dark(#141816,#f0f3f1);--mute:light-dark(#56605a,#a5afa9);--line:light-dark(#cfd6d2,#39423d);--soft:light-dark(#f0f2f1,#1c211e);--ok:#2f8000;--brand:#42a218;--grad:linear-gradient(120deg,#38900c,#2f8000 45%,#206000);--early:#ffc83d;--late:#b8231c;--red:light-dark(#b8231c,#ff8a80)}
@@ -54,12 +55,17 @@ small{display:block;font-size:14px;color:var(--mute);margin-top:5px}
 #res.ok{background:var(--grad);color:#fff}#res.late{background:var(--late);color:#fff}#res.early{background:var(--early);color:#201800}
 #head{font-size:clamp(34px,5vw,52px);line-height:1.08;font-weight:700;text-wrap:balance}
 #why{font-size:17px;max-width:62ch}
-.bar{padding-top:34px;position:relative}
-.bar>div{display:flex;height:18px;gap:3px}
+.bar{position:relative}
+.bar>#segs{display:flex;height:18px;gap:3px}
 .bar i{display:block;border-radius:3px;background:currentColor;opacity:.32}
 .bar i.on{opacity:1}
-#pin{position:absolute;top:0;font-size:14px;font-weight:600;white-space:nowrap}
-#tick{position:absolute;top:25px;width:4px;height:36px;margin-left:-2px;background:currentColor;border-radius:2px;outline:2px solid var(--pg)}
+.mk{position:absolute;white-space:nowrap;text-align:center;font-size:12px;line-height:1.3;padding:2px 6px;border-radius:8px}
+.mk b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.mk.fl{background:#fff;color:#141816}
+.ln,.vc{position:absolute;width:2px;margin-left:-1px;background:currentColor}
+.vc{width:4px;height:30px;margin-left:-2px;border-radius:2px;outline:2px solid var(--pg)}
+.nb{margin:clamp(12px,2.4vw,24px) clamp(12px,2.4vw,32px) 0;padding:12px 16px;border:2px solid var(--late);border-radius:12px;color:var(--red);font-weight:600}
+.nb b{display:block}
 #res.ok{--pg:#2f8000}#res.late{--pg:#b8231c}#res.early{--pg:#ffc83d}
 dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(min-width:1180px){dl{grid-template-columns:repeat(4,minmax(0,1fr))}}
 dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -86,8 +92,9 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </style>
 </head>
 <body>
-<header><img src="logo.png" width="638" height="176" alt="S'Life Gym, Stronger For Life"><div><h1>Phiếu hủy gia hạn có đúng hạn không?</h1><p>Tra cứu cho hội viên và nhân viên, áp dụng gói thanh toán tự động.</p></div></header>
+<header><img src="logo.png" width="638" height="176" alt="S'Life Gym, Stronger For Life"><div><h1>Tra cứu hạn làm phiếu hủy gia hạn</h1><p>Nội bộ S'Life Gym: dành cho nhân viên kinh doanh, lễ tân. Áp dụng gói thanh toán tự động.</p></div></header>
 <main>
+<div class="nb" role="note"><b>CHỈ DÙNG NỘI BỘ, KHÔNG GỬI CHO KHÁCH</b>Tra cứu trên app hoặc báo cho Sale <u>không phải là đã hủy</u>. Khách phải trực tiếp lên club ký giấy hủy thì phiếu mới được xét duyệt.</div>
 <div class="top">
 <form id="f">
   <fieldset><legend>Gói tập</legend>
@@ -105,15 +112,15 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </form>
 <section id="res" aria-live="polite">
   <p id="head"></p><p id="why"></p>
-  <div class="bar" id="bar"><span id="pin"></span><span id="tick"></span><div id="segs"></div></div>
+  <div class="bar" id="bar"><div id="segs"></div></div>
   <dl id="dates"></dl>
-  <p id="tmp">Kết quả tạm tính, chưa phải xác nhận duyệt phiếu.</p>
+  <p id="tmp">Kết quả tạm tính. Khách chưa lên club ký giấy hủy thì chưa được duyệt.</p>
   <div id="act"><button type="button" id="copy">Sao chép kết quả</button></div>
 </section>
 </div>
 
 <section class="band note">
-  <h2>App chỉ mang tính chất tạm tính</h2>
+  <h2>Công cụ nội bộ, kết quả chỉ để tạm tính</h2>
   <p>Phiếu chỉ được xét duyệt là làm đúng hạn, để duyệt trong kỳ, khi có đủ cả ba điều kiện:</p>
   <ol>
     <li><b>Lên club đúng thời hạn</b>Khách trực tiếp lên club làm phiếu trong thời hạn quy định.</li>
@@ -202,7 +209,40 @@ function calc(p,act,file,end){
 
 let text='';
 const val=()=>+document.querySelector('[name=pkg]:checked').value;
-let sample=true;
+let sample=true,mocs=[],ky=null;
+// Đánh dấu các mốc đúng vị trí trên timeline. Mốc trùng ngày gộp chung, nhãn đè nhau thì xếp sang tầng khác.
+function veMoc(){
+  const bar=$('bar');bar.querySelectorAll('.mk,.ln,.vc').forEach(e=>e.remove());
+  if(bar.hidden||!ky)return;
+  const W=bar.clientWidth,L=ky.e-ky.s+1,gop=new Map();
+  for(const[n,ten,chinh]of mocs){const g=gop.get(n)||{n,ten:[],chinh:0};g.ten.push(ten);g.chinh|=chinh||0;gop.set(n,g)}
+  const them=(cls,css)=>{const e=document.createElement('span');e.className=cls;Object.assign(e.style,css);bar.append(e);return e};
+  const ds=[...gop.values()].map(m=>{
+    const el=them('mk'+(m.chinh?' fl':''),{left:0,top:0});el.innerHTML=m.ten.join('<br>')+'<b>'+fmt(m.n).slice(0,5)+'</b>';
+    return{el,chinh:m.chinh,w:el.offsetWidth,h:el.offsetHeight,X:Math.min(W-2,Math.max(2,(m.n-ky.s+.5)/L*W))}});
+  const TANG=Math.max(...ds.map(m=>m.h))+8; // nhãn gộp nhiều mốc cao hơn
+  const phu=(o,x)=>x>o.l-.5&&x<o.l+o.w+.5;
+  const hop=(u,o)=>o.tren!=u.tren||(o.t==u.t?u.l+u.w+4<=o.l||o.l+o.w+4<=u.l:o.t<u.t?!phu(o,u.X):!phu(u,o.X));
+  let xong=[];
+  const xep=(i,soTang)=>{if(i==ds.length)return true;const m=ds[i],kep=l=>Math.min(W-m.w,Math.max(0,l));
+    for(let t=0;t<soTang;t++)for(const tren of m.chinh?[1]:[0,1])
+      for(const l of m.chinh?[kep(m.X-m.w/2)]:[kep(m.X-m.w/2),kep(m.X-1),kep(m.X-m.w+1)]){
+        const u={...m,tren,t,l};
+        if(m.X<l||m.X>l+m.w||!xong.every(o=>hop(u,o)))continue;
+        xong.push(u);if(xep(i+1,soTang))return true;xong.pop()}
+    return false};
+  let ok=false;for(let n=1;n<=5&&!ok;n++)ok=xep(0,n); // dùng ít tầng nhất có thể
+  if(!ok)xong=ds.map((m,i)=>({...m,tren:0,t:i,l:Math.min(W-m.w,Math.max(0,m.X-m.w/2))}));
+  const cao=tren=>Math.max(0,...xong.filter(o=>o.tren==tren).map(o=>o.t*TANG+o.h+12));
+  const tren=cao(1),duoi=cao(0),H=18;
+  bar.style.padding=`${tren}px 0 ${duoi}px`;
+  for(const o of xong){
+    const dai=12+o.t*TANG,y=o.tren?tren-dai-o.h:tren+H+dai;
+    o.el.style.left=o.l+'px';o.el.style.top=y+'px';
+    them('ln',{left:o.X+'px',top:(o.tren?tren-dai:tren+H)+'px',height:dai+'px'});
+    them('vc',{left:o.X+'px',top:tren-6+'px'})}
+}
+addEventListener('resize',veMoc);
 function render(){
   const p=val(),a=V($('start').value),f=V($('visit').value),raw=$('end').value,e=raw?V(raw):null;
   $('startT').textContent=a==null?'':wd(a)+', '+fmt(a)+(sample?'. Đây là ngày ví dụ, hãy nhập ngày trên hợp đồng.':'');
@@ -222,13 +262,11 @@ function render(){
   $('head').textContent=head;$('why').textContent=why;
   const L=c.e-c.s+1,g=[[c.from-c.s,0],[c.last-c.from+1,1],[c.e-c.last,0]];
   $('segs').innerHTML=g.filter(x=>x[0]>0).map(x=>`<i class="${x[1]?'on':''}" style="flex:${x[0]} 1 0"></i>`).join('');
-  const x=(f-c.s+.5)/L*100;$('tick').style.left=x+'%';
-  const pin=$('pin');pin.textContent='Ngày làm phiếu '+fmt(f).slice(0,5);
-  const nua=pin.offsetWidth/2; // nhãn nằm giữa vạch ngày, sát mép thì dừng lại để không tràn
-  pin.style.left=`clamp(0px, ${x}% - ${nua}px, 100% - ${nua*2}px)`;
+  mocs=[[f,'Ngày làm phiếu',1],[c.from,'Được nộp từ'],[c.last,'Nộp chậm nhất'],[c.charge,'Ngày thu kỳ sau'],[c.e,'Hết hạn kỳ này']];
+  ky=c;veMoc();
   const rows=[['Được nộp từ',c.from],['Nộp chậm nhất',c.last],['Ngày thu kỳ sau',c.charge],['Hết hạn kỳ này',c.e]];
   $('dates').innerHTML=rows.map(y=>`<div><dt>${y[0]}</dt><dd>${fmt(y[1])}<span>${wd(y[1])}</span></dd></div>`).join('');
-  text=[`Gói auto ${p} tháng, kích hoạt ${fmt(a)}`,`Ngày làm phiếu: ${fmt(f)}`,`Kết quả: ${head}`,why,...rows.map(y=>`${y[0]}: ${fmt(y[1])}`),'Kết quả chỉ mang tính chất tạm tính. Khách cần lên club làm phiếu đúng thời hạn, thông tin trên phiếu đúng và đủ, có đủ chữ ký của khách thì phiếu mới được xét duyệt trong kỳ.','Việc hủy có hiệu lực khi câu lạc bộ xác nhận hoàn tất và hội viên không còn công nợ.'].join('\n');
+  text=[`Gói auto ${p} tháng, kích hoạt ${fmt(a)}`,`Ngày làm phiếu: ${fmt(f)}`,`Kết quả: ${head}`,why,...rows.map(y=>`${y[0]}: ${fmt(y[1])}`),'Đây không phải là đăng ký hủy. Tra cứu hoặc báo cho Sale không được tính là đã hủy.','Kết quả chỉ mang tính chất tạm tính. Khách cần lên club làm phiếu đúng thời hạn, thông tin trên phiếu đúng và đủ, có đủ chữ ký của khách thì phiếu mới được xét duyệt trong kỳ.','Việc hủy có hiệu lực khi câu lạc bộ xác nhận hoàn tất và hội viên không còn công nợ.'].join('\n');
   $('cnt').textContent=`Đếm lùi 7 ngày làm việc từ ngày hết hạn ${fmt(c.e)}, bỏ qua Thứ Bảy, Chủ Nhật và ngày lễ. Ngày làm việc thứ 7 là ${fmt(c.rule+1)}, nên phiếu phải xong trước ngày đó.`+(c.last<c.rule?` Những ngày liền trước club nghỉ ${closed(c.rule)}, không nhận phiếu, nên hạn chót là ${fmt(c.last)}.`:'');
   $('days').innerHTML=`<div class="dl"><b>${fmt(c.last).slice(0,5)}</b>${wd(c.last)}<br>Hạn chót</div>`+c.list.map(([d,off,i])=>`<div class="${off?'off':''}"><b>${fmt(d).slice(0,5)}</b>${wd(d)}<br>${off||'Ngày thứ '+i}</div>`).join('');
   const un=y=>y.last<SURE[0]||y.e>SURE[1];
