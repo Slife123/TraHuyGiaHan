@@ -63,7 +63,7 @@ small{display:block;font-size:14px;color:var(--mute);margin-top:5px}
 .mk b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
 .mk.fl{background:#fff;color:#141816}
 .ln,.vc{position:absolute;width:2px;margin-left:-1px;background:currentColor}
-.vc{width:4px;height:30px;margin-left:-2px;border-radius:2px;outline:2px solid var(--pg)}
+.vc{width:4px;height:26px;margin-left:-2px;border-radius:2px;outline:2px solid var(--pg)}
 .nb{margin:clamp(12px,2.4vw,24px) clamp(12px,2.4vw,32px) 0;padding:12px 16px;border:2px solid var(--late);border-radius:12px;color:var(--red);font-weight:600}
 .nb b{display:block}
 #res.ok{--pg:#2f8000}#res.late{--pg:#b8231c}#res.early{--pg:#ffc83d}
@@ -223,24 +223,32 @@ function veMoc(){
   const TANG=Math.max(...ds.map(m=>m.h))+8; // nhãn gộp nhiều mốc cao hơn
   const phu=(o,x)=>x>o.l-.5&&x<o.l+o.w+.5;
   const hop=(u,o)=>o.tren!=u.tren||(o.t==u.t?u.l+u.w+4<=o.l||o.l+o.w+4<=u.l:o.t<u.t?!phu(o,u.X):!phu(u,o.X));
-  let xong=[];
-  const xep=(i,soTang)=>{if(i==ds.length)return true;const m=ds[i],kep=l=>Math.min(W-m.w,Math.max(0,l));
-    for(let t=0;t<soTang;t++)for(const tren of m.chinh?[1]:[0,1])
-      for(const l of m.chinh?[kep(m.X-m.w/2)]:[kep(m.X-m.w/2),kep(m.X-1),kep(m.X-m.w+1)]){
-        const u={...m,tren,t,l};
-        if(m.X<l||m.X>l+m.w||!xong.every(o=>hop(u,o)))continue;
-        xong.push(u);if(xep(i+1,soTang))return true;xong.pop()}
-    return false};
-  let ok=false;for(let n=1;n<=5&&!ok;n++)ok=xep(0,n); // dùng ít tầng nhất có thể
-  if(!ok)xong=ds.map((m,i)=>({...m,tren:0,t:i,l:Math.min(W-m.w,Math.max(0,m.X-m.w/2))}));
-  const cao=tren=>Math.max(0,...xong.filter(o=>o.tren==tren).map(o=>o.t*TANG+o.h+12));
+  // Chọn cách xếp ít gây nhầm nhất: tránh để nhãn nằm trên hoặc dưới vạch của mốc khác, rồi mới đến ít tầng, nhãn nằm giữa vạch
+  const ung=ds.map(m=>{const kep=l=>Math.min(W-m.w,Math.max(0,l)),ra=[];
+    for(let t=0;t<5;t++)for(const tren of m.chinh?[1]:[0,1])
+      (m.chinh?[m.X-m.w/2]:[m.X-m.w/2,m.X-1,m.X-m.w+1]).forEach((l0,k)=>{const l=kep(l0);
+        if(m.X<l||m.X>l+m.w)return;
+        const nham=ds.reduce((g,o)=>o!=m&&o.X>l-4&&o.X<l+m.w+4?g+Math.max(0,1-Math.abs(o.X-m.X)/m.w):g,0);
+        ra.push({...m,tren,t,l,gia:nham*10+t*3+(k?1:0)+tren*.1})});
+    return ra.sort((x,y)=>x.gia-y.gia)});
+  const re=ung.map(u=>u[0].gia),conLai=i=>re.slice(i).reduce((x,y)=>x+y,0);
+  let xong=null,tot=1e9;const dang=[];
+  // Hai mốc sát nhau mà nhãn một trên một dưới, chồng nhau theo chiều ngang thì trông như một mốc
+  const doi=(u,o)=>!u.chinh&&!o.chinh&&u.tren!=o.tren&&Math.abs(u.X-o.X)<70&&u.l<o.l+o.w&&o.l<u.l+u.w?25:0;
+  const xep=(i,gia)=>{if(i==ds.length){tot=gia;xong=[...dang];return}
+    for(const u of ung[i]){if(gia+u.gia+conLai(i+1)>=tot)break;
+      if(dang.every(o=>hop(u,o))){const g=gia+u.gia+dang.reduce((x,o)=>x+doi(u,o),0);if(g+conLai(i+1)>=tot)continue;dang.push(u);xep(i+1,g);dang.pop()}}};
+  xep(0,0);
+  if(!xong)xong=ds.map((m,i)=>({...m,tren:0,t:i,l:Math.min(W-m.w,Math.max(0,m.X-m.w/2))}));
+  const cao=tren=>Math.max(0,...xong.filter(o=>o.tren==tren).map(o=>o.t*TANG+o.h+18));
   const tren=cao(1),duoi=cao(0),H=18;
   bar.style.padding=`${tren}px 0 ${duoi}px`;
   for(const o of xong){
-    const dai=12+o.t*TANG,y=o.tren?tren-dai-o.h:tren+H+dai;
+    const dai=18+o.t*TANG,y=o.tren?tren-dai-o.h:tren+H+dai;
     o.el.style.left=o.l+'px';o.el.style.top=y+'px';
+    const vt=(o.X-o.l)/o.w;o.el.style.textAlign=o.chinh||vt>.25&&vt<.75?'center':vt<.5?'left':'right'; // chữ canh về phía vạch của mình
     them('ln',{left:o.X+'px',top:(o.tren?tren-dai:tren+H)+'px',height:dai+'px'});
-    them('vc',{left:o.X+'px',top:tren-6+'px'})}
+    them('vc',{left:o.X+'px',top:tren-(o.tren?8:0)+'px'})}
 }
 addEventListener('resize',veMoc);
 function render(){
